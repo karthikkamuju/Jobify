@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Log In — Jobify{% endblock %}
+
+{% block content %}
+    <div style="max-width: 440px; margin: 0 auto;">
+        <div class="card">
+            <h1 style="margin-top: 0; margin-bottom: 6px;">Welcome Back</h1>
+            <p class="meta" style="margin-bottom: 18px;">
+                Log in to manage your job postings, saved roles, and applications.
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div style="background: #fef2f2; color: #991b1b; padding: 10px 12px; border-radius: 6px; margin-bottom: 14px; font-size: 0.9rem;">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+                    <div style="margin-bottom: 14px;">
+                        <label for="{{ field.id_for_label }}" style="font-weight: 600; font-size: 0.92rem; color: #1e293b;">
+                            {{ field.label }}
+                        </label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div style="color: #dc2626; font-size: 0.85rem; margin-top: 4px;">
+                                {{ field.errors|join:", " }}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                {% if next %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                {% endif %}
+
+                <button type="submit" style="width: 100%; margin-top: 6px;">
+                    Log In
+                </button>
+            </form>
+
+            <p style="margin-top: 16px; margin-bottom: 0; font-size: 0.9rem; color: #475569; text-align: center;">
+                Don't have an account? <a href="{% url 'signup' %}">Sign up</a>
+            </p>
+        </div>
+    </div>
+{% endblock %}

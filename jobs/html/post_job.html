@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Edit {{ job.title }}{% else %}Post a New Job{% endif %} — Jobify{% endblock %}
+
+{% block content %}
+    <div style="margin-bottom: 14px;">
+        {% if is_edit %}
+            <a href="{% url 'job_detail' job.pk %}">&larr; Back to job details</a>
+        {% else %}
+            <a href="{% url 'job_list' %}">&larr; Back to all jobs</a>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h1 style="margin-top: 0; margin-bottom: 6px;">
+            {% if is_edit %}Edit Job Listing{% else %}Post a New Job{% endif %}
+        </h1>
+        <p class="meta" style="margin-bottom: 18px;">
+            {% if is_edit %}
+                Update the role details below and save your changes.
+            {% else %}
+                Fill out the details below to publish your opening on Jobify.
+            {% endif %}
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div style="background: #fef2f2; color: #991b1b; padding: 10px 12px; border-radius: 6px; margin-bottom: 14px;">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                <div style="margin-bottom: 14px;">
+                    <label for="{{ field.id_for_label }}" style="font-weight: 600; font-size: 0.92rem; color: #1e293b;">
+                        {{ field.label }}
+                    </label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <div style="font-size: 0.82rem; color: #64748b; margin-top: 3px;">{{ field.help_text }}</div>
+                    {% endif %}
+                    {% if field.errors %}
+                        <div style="color: #dc2626; font-size: 0.85rem; margin-top: 4px;">
+                            {{ field.errors|join:", " }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <div style="display: flex; gap: 10px; align-items: center; margin-top: 18px;">
+                <button type="submit">
+                    {% if is_edit %}Save Changes{% else %}Publish Job{% endif %}
+                </button>
+                <a class="btn" style="background: #64748b;" href="{% if is_edit %}{% url 'job_detail' job.pk %}{% else %}{% url 'job_list' %}{% endif %}">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

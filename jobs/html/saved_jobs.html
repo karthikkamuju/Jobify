@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Jobify — Saved Jobs{% endblock %}
+
+{% block content %}
+    <h1 style="margin-top: 0;">Saved Jobs</h1>
+
+    {% for job in jobs %}
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
+                <div>
+                    <h2 style="margin: 0;">
+                        <a href="{% url 'job_detail' job.pk %}" style="color: #0f172a;">{{ job.title }}</a>
+                    </h2>
+                    <div class="meta" style="margin-top: 4px;">
+                        <strong>{{ job.company }}</strong> &bull; {{ job.location }}
+                        {% if job.salary %} &bull; {{ job.salary }}{% endif %}
+                    </div>
+
+                    <div style="margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap;">
+                        <span class="badge">{{ job.get_job_type_display }}</span>
+                        <span class="badge" style="background: {% if job.is_open %}#dcfce7; color: #166534{% else %}#fee2e2; color: #991b1b{% endif %};">
+                            {% if job.is_open %}Open{% else %}Closed{% endif %}
+                        </span>
+                        <span class="badge" style="background: #f1f5f9; color: #334155;">
+                            {{ job.app_count }} applicant{{ job.app_count|pluralize }}
+                        </span>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    <a class="btn" style="padding: 6px 12px; font-size: 0.85rem;" href="{% url 'job_detail' job.pk %}">
+                        View &amp; Apply
+                    </a>
+                    <form method="post" action="{% url 'toggle_save_job' job.pk %}" style="margin: 0;">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{% url 'saved_jobs' %}">
+                        <button type="submit" style="padding: 6px 12px; font-size: 0.85rem; background: #64748b;">
+                            Remove
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="card">
+            <p style="margin: 0;">
+                You haven't saved any jobs yet. Browse <a href="{% url 'job_list' %}">open roles</a> and bookmark jobs you want to revisit.
+            </p>
+        </div>
+    {% endfor %}
+{% endblock %}

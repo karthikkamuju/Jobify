@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Jobify — My Applications{% endblock %}
+
+{% block content %}
+    <h1 style="margin-top: 0;">My Applications</h1>
+
+    {% if total_count > 0 %}
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;">
+            <a
+                href="{% url 'my_applications' %}"
+                class="badge"
+                style="padding: 6px 12px; font-size: 0.85rem; text-decoration: none; background: {% if not selected_status %}#0f172a; color: #fff{% else %}#e2e8f0; color: #1e293b{% endif %};"
+            >
+                All ({{ total_count }})
+            </a>
+            <a
+                href="?status=pending"
+                class="badge"
+                style="padding: 6px 12px; font-size: 0.85rem; text-decoration: none; background: {% if selected_status == 'pending' %}#d97706; color: #fff{% else %}#fef3c7; color: #92400e{% endif %};"
+            >
+                Pending ({{ pending_count }})
+            </a>
+            <a
+                href="?status=shortlisted"
+                class="badge"
+                style="padding: 6px 12px; font-size: 0.85rem; text-decoration: none; background: {% if selected_status == 'shortlisted' %}#16a34a; color: #fff{% else %}#dcfce7; color: #166534{% endif %};"
+            >
+                Shortlisted ({{ shortlisted_count }})
+            </a>
+            <a
+                href="?status=rejected"
+                class="badge"
+                style="padding: 6px 12px; font-size: 0.85rem; text-decoration: none; background: {% if selected_status == 'rejected' %}#dc2626; color: #fff{% else %}#fee2e2; color: #991b1b{% endif %};"
+            >
+                Rejected ({{ rejected_count }})
+            </a>
+        </div>
+    {% endif %}
+
+    {% for app in applications %}
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
+                <div>
+                    <h2 style="margin: 0;">
+                        <a href="{% url 'job_detail' app.job.pk %}" style="color: #0f172a;">{{ app.job.title }}</a>
+                    </h2>
+                    <div class="meta" style="margin-top: 4px;">
+                        <strong>{{ app.job.company }}</strong> &bull; {{ app.job.location }}
+                        {% if app.job.salary %} &bull; {{ app.job.salary }}{% endif %}
+                        &bull; Applied {{ app.applied_at|date:"M d, Y" }}
+                    </div>
+
+                    <div style="margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+                        <span class="badge">{{ app.job.get_job_type_display }}</span>
+                        <span class="badge" style="background:
+                            {% if app.status == 'shortlisted' %}#dcfce7; color: #166534
+                            {% elif app.status == 'rejected' %}#fee2e2; color: #991b1b
+                            {% else %}#fef3c7; color: #92400e{% endif %};">
+                            {{ app.get_status_display }}
+                        </span>
+                        {% if app.resume %}
+                            <a href="{{ app.resume.url }}" target="_blank" style="font-size: 0.85rem; margin-left: 4px;">
+                                View Resume
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    <a class="btn" style="padding: 6px 12px; font-size: 0.85rem;" href="{% url 'job_detail' app.job.pk %}">
+                        View Job
+                    </a>
+                    {% if app.status == 'pending' %}
+                        <form method="post" action="{% url 'withdraw_application' app.pk %}" style="margin: 0;" onsubmit="return confirm('Withdraw your application for {{ app.job.title|escapejs }}?');">
+                            {% csrf_token %}
+                            <button type="submit" style="padding: 6px 12px; font-size: 0.85rem; background: #dc2626;">
+                                Withdraw
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if app.cover_note %}
+                <p style="margin: 10px 0 0; color: #374151; font-size: 0.92rem; background: #f8fafc; padding: 8px 12px; border-radius: 6px;">
+                    {{ app.cover_note }}
+                </p>
+            {% endif %}
+        </div>
+    {% empty %}
+        <div class="card">
+            {% if selected_status %}
+                <p style="margin: 0;">
+                    No applications with this status. <a href="{% url 'my_applications' %}">Show all applications</a>
+                </p>
+            {% else %}
+                <p style="margin: 0;">
+                    You haven't applied to any jobs yet. Browse <a href="{% url 'job_list' %}">open roles</a> to submit your first application.
+                </p>
+            {% endif %}
+        </div>
+    {% endfor %}
+{% endblock %}

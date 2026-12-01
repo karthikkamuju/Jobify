@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Delete {{ job.title }} — Jobify{% endblock %}
+
+{% block content %}
+    <div style="max-width: 520px; margin: 0 auto;">
+        <div style="margin-bottom: 14px;">
+            <a href="{% url 'job_detail' job.pk %}">&larr; Back to job details</a>
+        </div>
+
+        <div class="card">
+            <h1 style="margin-top: 0; margin-bottom: 8px; color: #991b1b;">Delete Job Listing</h1>
+            <p style="color: #334155; margin-bottom: 12px;">
+                Are you sure you want to permanently delete <strong>{{ job.title }}</strong> at <strong>{{ job.company }}</strong>?
+            </p>
+            <p style="font-size: 0.9rem; color: #64748b; background: #fef2f2; border: 1px solid #fecaca; padding: 10px 12px; border-radius: 6px; margin-bottom: 18px;">
+                This action cannot be undone and will remove all submitted applications for this role.
+            </p>
+
+            <form method="post" style="display: flex; gap: 10px; align-items: center; margin: 0;">
+                {% csrf_token %}
+                <button type="submit" style="background: #dc2626;">
+                    Yes, Delete Job
+                </button>
+                <a class="btn" style="background: #64748b;" href="{% url 'job_detail' job.pk %}">
+                    Cancel
+                </a>
+            </form>
+        </div>
+    </div>
+{% endblock %}

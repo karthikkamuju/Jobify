@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Jobify — My Jobs{% endblock %}
+
+{% block content %}
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;">
+        <h1 style="margin: 0;">My Posted Jobs</h1>
+        <a class="btn" href="{% url 'post_job' %}">+ Post a Job</a>
+    </div>
+
+    {% if total_jobs_count > 0 %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px;">
+            <div class="card" style="margin-bottom: 0; padding: 14px 16px;">
+                <div style="font-size: 0.8rem; color: #64748b; font-weight: 600; text-transform: uppercase;">Total Listings</div>
+                <div style="font-size: 1.5rem; font-weight: 700; color: #0f172a; margin-top: 2px;">{{ total_jobs_count }}</div>
+            </div>
+            <div class="card" style="margin-bottom: 0; padding: 14px 16px;">
+                <div style="font-size: 0.8rem; color: #64748b; font-weight: 600; text-transform: uppercase;">Total Applicants</div>
+                <div style="font-size: 1.5rem; font-weight: 700; color: #2563eb; margin-top: 2px;">{{ total_applicants_count }}</div>
+            </div>
+            <div class="card" style="margin-bottom: 0; padding: 14px 16px;">
+                <div style="font-size: 0.8rem; color: #64748b; font-weight: 600; text-transform: uppercase;">Shortlisted</div>
+                <div style="font-size: 1.5rem; font-weight: 700; color: #16a34a; margin-top: 2px;">{{ total_shortlisted_count }}</div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;">
+            <a
+                href="{% url 'my_jobs' %}"
+                class="badge"
+                style="padding: 6px 12px; font-size: 0.85rem; text-decoration: none; background: {% if not selected_status %}#0f172a; color: #fff{% else %}#e2e8f0; color: #1e293b{% endif %};"
+            >
+                All ({{ total_jobs_count }})
+            </a>
+            <a
+                href="?status=open"
+                class="badge"
+                style="padding: 6px 12px; font-size: 0.85rem; text-decoration: none; background: {% if selected_status == 'open' %}#16a34a; color: #fff{% else %}#dcfce7; color: #166534{% endif %};"
+            >
+                Open ({{ open_jobs_count }})
+            </a>
+            <a
+                href="?status=closed"
+                class="badge"
+                style="padding: 6px 12px; font-size: 0.85rem; text-decoration: none; background: {% if selected_status == 'closed' %}#dc2626; color: #fff{% else %}#fee2e2; color: #991b1b{% endif %};"
+            >
+                Closed ({{ closed_jobs_count }})
+            </a>
+        </div>
+    {% endif %}
+
+    {% for job in jobs %}
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
+                <div>
+                    <h2 style="margin: 0;">
+                        <a href="{% url 'job_detail' job.pk %}" style="color: #0f172a;">{{ job.title }}</a>
+                    </h2>
+                    <div class="meta" style="margin-top: 4px;">
+                        <strong>{{ job.company }}</strong> &bull; {{ job.location }}
+                        {% if job.salary %} &bull; {{ job.salary }}{% endif %}
+                        &bull; Posted {{ job.posted_at|date:"M d, Y" }}
+                    </div>
+
+                    <div style="margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap;">
+                        <span class="badge">{{ job.get_job_type_display }}</span>
+                        <span class="badge" style="background: {% if job.is_open %}#dcfce7; color: #166534{% else %}#fee2e2; color: #991b1b{% endif %};">
+                            {% if job.is_open %}Open{% else %}Closed{% endif %}
+                        </span>
+                        <span class="badge" style="background: #f1f5f9; color: #334155;">
+                            {{ job.app_count }} applicant{{ job.app_count|pluralize }}
+                        </span>
+                        {% if job.pending_count %}
+                            <span class="badge" style="background: #fef3c7; color: #92400e;">
+                                {{ job.pending_count }} pending
+                            </span>
+                        {% endif %}
+                        {% if job.shortlisted_count %}
+                            <span class="badge" style="background: #dcfce7; color: #166534;">
+                                {{ job.shortlisted_count }} shortlisted
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    <a class="btn" style="padding: 6px 12px; font-size: 0.85rem;" href="{% url 'job_detail' job.pk %}">
+                        Review Applicants
+                    </a>
+                    <a class="btn" style="padding: 6px 12px; font-size: 0.85rem; background: #475569;" href="{% url 'edit_job' job.pk %}">
+                        Edit
+                    </a>
+                    <form method="post" action="{% url 'toggle_job_status' job.pk %}" style="margin: 0;">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" style="padding: 6px 12px; font-size: 0.85rem; background: {% if job.is_open %}#d97706{% else %}#16a34a{% endif %};">
+                            {% if job.is_open %}Close{% else %}Reopen{% endif %}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="card">
+            {% if selected_status %}
+                <p style="margin: 0;">
+                    No {{ selected_status }} job listings found. <a href="{% url 'my_jobs' %}">Show all posted jobs</a>
+                </p>
+            {% else %}
+                <p style="margin: 0;">
+                    You haven't posted any jobs yet. <a href="{% url 'post_job' %}">Create your first job listing</a>.
+                </p>
+            {% endif %}
+        </div>
+    {% endfor %}
+{% endblock %}
