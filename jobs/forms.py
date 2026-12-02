@@ -6,7 +6,16 @@ from .models import Application, Job
 class JobForm(forms.ModelForm):
     class Meta:
         model = Job
-        fields = ["title", "company", "location", "job_type", "salary", "description"]
+        fields = [
+            "title",
+            "company",
+            "location",
+            "job_type",
+            "work_mode",
+            "experience_level",
+            "salary",
+            "description",
+        ]
         widgets = {
             "title": forms.TextInput(attrs={"placeholder": "e.g. Backend Python Developer"}),
             "company": forms.TextInput(attrs={"placeholder": "e.g. Acme Tech"}),

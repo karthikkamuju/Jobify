@@ -3,6 +3,7 @@
 {% block title %}Jobify — My Applications{% endblock %}
 
 {% block content %}
+<div class="container">
     <h1 style="margin-top: 0;">My Applications</h1>
 
     {% if total_count > 0 %}
@@ -54,8 +55,9 @@
                     <div style="margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
                         <span class="badge">{{ app.job.get_job_type_display }}</span>
                         <span class="badge" style="background:
-                            {% if app.status == 'shortlisted' %}#dcfce7; color: #166534
+                            {% if app.status == 'shortlisted' or app.status == 'hired' %}#dcfce7; color: #166534
                             {% elif app.status == 'rejected' %}#fee2e2; color: #991b1b
+                            {% elif app.status == 'reviewed' or app.status == 'submitted' %}#dbeafe; color: #1e40af
                             {% else %}#fef3c7; color: #92400e{% endif %};">
                             {{ app.get_status_display }}
                         </span>
@@ -101,4 +103,5 @@
             {% endif %}
         </div>
     {% endfor %}
+</div>
 {% endblock %}

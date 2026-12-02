@@ -3,6 +3,7 @@
 {% block title %}{{ job.title }} at {{ job.company }} — Jobify{% endblock %}
 
 {% block content %}
+<div class="container">
     <div style="margin-bottom: 14px;">
         <a href="{% url 'job_list' %}">&larr; Back to all jobs</a>
     </div>
@@ -23,8 +24,8 @@
                 <form method="post" action="{% url 'toggle_save_job' job.pk %}" style="margin: 0;">
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                    <button type="submit" style="padding: 6px 12px; font-size: 0.85rem; background: {% if is_saved %}#0f172a{% else %}#e2e8f0; color: #1e293b{% endif %};">
-                        {% if is_saved %}Saved{% else %}Save Job{% endif %}
+                    <button type="submit" style="padding: 6px 12px; font-size: 0.85rem; background: {% if is_saved %}#0f172a; color: #fff{% else %}#e2e8f0; color: #1e293b{% endif %};">
+                        {% if is_saved %}&#9829; Saved{% else %}&#9825; Save Job{% endif %}
                     </button>
                 </form>
             {% endif %}
@@ -32,6 +33,12 @@
 
         <div style="display: flex; gap: 6px; flex-wrap: wrap;">
             <span class="badge">{{ job.get_job_type_display }}</span>
+            {% if job.work_mode %}
+                <span class="badge" style="background: #f0fdf4; color: #166534;">{{ job.work_mode }}</span>
+            {% endif %}
+            {% if job.experience_level %}
+                <span class="badge" style="background: #fef3c7; color: #92400e;">{{ job.experience_level }}</span>
+            {% endif %}
             <span class="badge" style="background: {% if job.is_open %}#dcfce7; color: #166534{% else %}#fee2e2; color: #991b1b{% endif %};">
                 {% if job.is_open %}Open{% else %}Closed{% endif %}
             </span>
@@ -185,4 +192,5 @@
             {% endfor %}
         </div>
     {% endif %}
+</div>
 {% endblock %}

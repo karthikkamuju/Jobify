@@ -15,21 +15,28 @@ from .models import Application, Job
 
 def job_list(request):
     query = request.GET.get("q", "").strip()
+    location = request.GET.get("location", "").strip()
     job_type = request.GET.get("job_type", "").strip()
     open_only = request.GET.get("open_only") == "1"
     saved_only = request.user.is_authenticated and request.GET.get("saved_only") == "1"
+    selected_work_modes = request.GET.getlist("work_mode")
+    selected_experience = request.GET.getlist("experience")
+    sort_by = request.GET.get("sort", "recommended").strip()
 
-    jobs = (
-        Job.objects.annotate(app_count=Count("applications"))
-        .order_by("-posted_at")
-    )
+    jobs = Job.objects.annotate(app_count=Count("applications"))
 
     if query:
-        jobs = jobs.filter(
+        q_filter = (
             Q(title__icontains=query)
             | Q(company__icontains=query)
             | Q(location__icontains=query)
         )
+        if hasattr(Job, "description"):
+            q_filter |= Q(description__icontains=query)
+        jobs = jobs.filter(q_filter)
+
+    if location:
+        jobs = jobs.filter(location__icontains=location)
 
     if job_type:
         jobs = jobs.filter(job_type=job_type)
@@ -39,6 +46,17 @@ def job_list(request):
 
     if saved_only:
         jobs = jobs.filter(saved_by=request.user)
+
+    if selected_work_modes and hasattr(Job, "work_mode"):
+        jobs = jobs.filter(work_mode__in=selected_work_modes)
+
+    if selected_experience and hasattr(Job, "experience_level"):
+        jobs = jobs.filter(experience_level__in=selected_experience)
+
+    if sort_by == "newest":
+        jobs = jobs.order_by("-posted_at", "-pk")
+    else:
+        jobs = jobs.order_by("-is_open", "-app_count", "-posted_at")
 
     paginator = Paginator(jobs, 5)
     page_number = request.GET.get("page")
@@ -66,12 +84,16 @@ def job_list(request):
             "jobs": page_obj,
             "page_obj": page_obj,
             "query": query,
+            "location": location,
             "selected_job_type": job_type,
             "open_only": open_only,
             "saved_only": saved_only,
+            "selected_work_modes": selected_work_modes,
+            "selected_experience": selected_experience,
             "saved_job_ids": saved_job_ids,
             "applied_job_ids": applied_job_ids,
             "job_type_choices": Job.JOB_TYPE_CHOICES,
+            "total_jobs_count": Job.objects.count(),
         },
     )
 

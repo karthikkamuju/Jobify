@@ -4,10 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Jobify{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background: #f6f8fa;
             color: #1f2937;
             margin: 0;
@@ -89,7 +90,9 @@
             background: #1d4ed8;
             text-decoration: none;
         }
-        input, select, textarea {
+        input:not([type="checkbox"]):not([type="radio"]),
+        select,
+        textarea {
             width: 100%;
             padding: 9px 11px;
             border: 1px solid #cbd5e1;
@@ -97,7 +100,13 @@
             font-size: 0.95rem;
             margin-top: 4px;
         }
+        .messages-wrap {
+            max-width: 1200px;
+            margin: 16px auto 0;
+            padding: 0 24px;
+        }
     </style>
+    {% block extra_css %}{% endblock %}
     {% block extra_head %}{% endblock %}
 </head>
 <body>
@@ -126,20 +135,16 @@
         </nav>
     </header>
 
-    <div class="container">
-        {% if messages %}
+    {% if messages %}
+        <div class="messages-wrap">
             {% for message in messages %}
-                <div class="card" style="margin-bottom: 16px; border-left: 4px solid
-                    {% if message.tags == 'error' %}#dc2626; background: #fef2f2; color: #991b1b;
-                    {% elif message.tags == 'warning' %}#d97706; background: #fffbeb; color: #92400e;
-                    {% else %}#16a34a; background: #f0fdf4; color: #166534;{% endif %}
-                ">
+                <div class="card" style="margin-bottom: 16px; border-left: 4px solid {% if message.tags == 'error' %}#dc2626; background: #fef2f2; color: #991b1b;{% elif message.tags == 'warning' %}#d97706; background: #fffbeb; color: #92400e;{% else %}#16a34a; background: #f0fdf4; color: #166534;{% endif %}">
                     {{ message }}
                 </div>
             {% endfor %}
-        {% endif %}
+        </div>
+    {% endif %}
 
-        {% block content %}{% endblock %}
-    </div>
+    {% block content %}{% endblock %}
 </body>
 </html>
